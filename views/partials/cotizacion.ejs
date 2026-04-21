@@ -1,0 +1,49 @@
+<%- include('header.ejs') %>
+
+<body class="bg-secondary container">
+<div class="container bg-white mt-5 p-4">
+    <form action="/cotizacion" method="post" id="formCotizacion">
+        <label for="">Folio</label>
+        <input type="text" name="folio" id="folio" value="<%= cotizacion.folio || '' %>">
+            <br>
+
+        <label for="">Descripcion</label>
+        <input type="text" name="descripcion" id="descripcion" value="<%= cotizacion.descripcion || '' %>">
+            <br>
+        <label for="">precio</label>
+        <input type="text" name="precio" id="precio" value="<%= cotizacion.Precio || '' %>">
+            <br>
+        <label for="">pagoInicial (%)</label>
+        <input type="text" name="pagoInicial" id="pagoInicial" value="<%= cotizacion.porPagoInicial || '' %>">
+            <br>
+        <label for="">plazos</label>
+        <select name="plazos" id="plazos">
+        <option value="" disabled selected>Seleccionar plazo</option>
+        <option value="12" <% cotizacion.Plazos == 12 ? 'selected' : '' %> >12 meses</option>
+        <option value="24" <% cotizacion.Plazos == 24 ? 'selected' : '' %> >24 meses</option>
+        <option value="36" <% cotizacion.Plazos == 36 ? 'selected' : '' %> >36 meses</option>
+        <option value="48" <% cotizacion.Plazos == 48 ? 'selected' : '' %> >48 meses</option>
+        </select>
+        <br>
+        <button type="submit">calcular</button>
+        <button type="button" onclick="window.location.href='/cotizacion'">limpiar</button>
+
+        <center>
+            <hr>
+            <h2>calculos</h2>
+            <hr>
+            <br><br>
+            <label for="">pagoInicial</label>
+            <input type="text" id="resultado_pagoInicial" value="<%= cotizacion.calcularPagoInicial() || '' %>" readonly>
+            <br><br>
+            <label for="">Total a financiar </label>
+            <input type="text" id="resultado_totalFin" value="<%= cotizacion.calcularTotalFin() || '' %>" readonly>
+            <br><br>
+            <label for="">pago mensual</label>
+            <input type="text" id="resultado_pagoMensual" value="<%= cotizacion.calcularPagoMensual() || '' %>" readonly>
+        </center>
+
+    </form>
+</div>    
+</body>
+<%- include('footer.ejs') %>

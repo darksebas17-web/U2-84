@@ -1,0 +1,392 @@
+# PLAN DE SEGUIMIENTO - Practica II Node.js
+# EJS Views + Recursos Públicos + Partials Reutilizables
+# Lee este archivo completo antes de ayudarme. Sigue el orden exacto.
+
+===========================================================
+## CONTEXTO DEL PROYECTO
+===========================================================
+- Framework: Express.js con ES Modules (import/export)
+- Motor de vistas: EJS
+- CSS: Bootstrap 5.3 via CDN
+- Puerto: 5000
+- Estructura base ya existe: app.js, router/index.js, alumnos.json
+
+===========================================================
+## ESTRUCTURA DE CARPETAS FINAL ESPERADA
+===========================================================
+
+proyecto/
+├── app.js
+├── package.json
+├── alumnos.json
+├── public/
+│   ├── css/
+│   ├── img/
+│   │   └── upsin-logo.png      ← imagen debe existir aquí
+│   └── js/
+├── router/
+│   └── index.js
+└── views/
+    ├── partials/
+    │   ├── header.ejs
+    │   └── footer.ejs
+    ├── index.ejs
+    ├── listado.ejs
+    └── nombre.ejs
+
+===========================================================
+## PASO 1 - INSTALAR DEPENDENCIAS
+===========================================================
+
+npm install path
+npm install ejs
+
+===========================================================
+## PASO 2 - MODIFICAR app.js
+===========================================================
+
+El archivo app.js debe quedar así (usa ES Modules):
+
+------------------------------------------------------------
+import http from 'http';
+import express from 'express';
+import path from 'path';
+import ejs from 'ejs';
+import { fileURLToPath } from 'url';
+import router from './routers/index.js';
+
+const app = express();
+const PUERTO = 5000;
+
+// Obtener rutas del archivo y directorio actual (ES Modules no tiene __dirname)
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Establecer carpeta public como ruta estática
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Usar EJS como motor de vistas
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+
+// Usar el router
+app.use('/', router);
+
+// Levantar servidor en puerto 5000
+app.listen(PUERTO, () => {
+    console.log("Inicializado el puerto " + PUERTO);
+})
+------------------------------------------------------------
+
+===========================================================
+## PASO 3 - CREAR CARPETAS
+===========================================================
+
+Crear manualmente o con comandos:
+  mkdir public
+  mkdir public/css
+  mkdir public/img
+  mkdir public/js
+  mkdir views
+  mkdir views/partials
+
+Agregar imagen upsin-logo.png dentro de public/img/
+
+===========================================================
+## PASO 4 - VERIFICAR QUE CORRE SIN ERRORES
+===========================================================
+
+node app.js
+# Abrir navegador en: http://localhost:5000
+# No debe mostrar error (puede no tener vista aún, eso es normal)
+
+===========================================================
+## PASO 5 - MODIFICAR router/index.js
+===========================================================
+
+Agregar el objeto partialsData y las 3 rutas GET:
+
+------------------------------------------------------------
+import express from 'express';
+import fs from 'fs';
+
+const router = express.Router();
+
+// Leer archivo JSON con datos de alumnos
+const datos = JSON.parse(fs.readFileSync('alumnos.json', 'utf-8'));
+
+// Objeto con datos compartidos para todas las vistas (header y footer)
+const partialsData = {
+    titulo: ["Home Page", "Listado Alumnos", "Nombre"],
+    menu: [
+        { texto: "API Alumnos", url: "/api/datos" },
+        { texto: "Nombre", url: "/nombre" }
+    ],
+    year: new Date().getFullYear(),
+    autor: "Jose Lopez Acosta"   // ← cambiar por tu nombre
+}
+
+// ---- PETICIONES ----
+
+// Ruta principal - renderiza index.ejs, título[0] = "Home Page"
+router.get('/', (req, res) => {
+    const id = { id: 0 }
+    res.render('index', { ...partialsData, ...id });
+})
+
+// Ruta listado - renderiza listado.ejs, título[1] = "Listado Alumnos"
+router.get('/api/datos', (req, res) => {
+    const id = { id: 1 }
+    res.render('listado', {
+        ...partialsData,
+        datos,
+        ...id
+    })
+})
+
+// Ruta nombre - renderiza nombre.ejs, título[2] = "Nombre"
+router.get('/nombre', (req, res) => {
+    const id = { id: 2 }
+    let nombre = { "nombre": "Ramon Patricio Velazquez Cuadras" }  // ← tu nombre
+    res.render('nombre', {
+        ...partialsData, ...nombre, ...id
+    })
+})
+
+export default router;
+------------------------------------------------------------
+
+NOTA: El operador "..." se llama SPREAD. Sirve para "desempaquetar" las propiedades
+de un objeto dentro de otro. Ejemplo: {...partialsData, ...id} combina ambos objetos
+en uno solo que se envía a la vista EJS.
+
+===========================================================
+## PASO 6 - CREAR views/partials/header.ejs
+===========================================================
+
+Este archivo contiene el DOCTYPE, head con Bootstrap, y el header + navbar:
+
+------------------------------------------------------------
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= titulo[id] %></title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM"
+          crossorigin="anonymous">
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz"
+            crossorigin="anonymous"></script>
+</head>
+
+<body>
+    <!-- Header con título dinámico según id -->
+    <header class="container">
+        <center>
+            <h1><%= titulo[id] %></h1>
+        </center>
+    </header>
+
+    <!-- Navbar Bootstrap con menú dinámico -->
+    <nav class="navbar navbar-expand-lg bg-body-tertiary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">Index</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav" aria-controls="navbarNav"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav">
+                    <% menu.forEach(opcion => { %>
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page"
+                           href="<%= opcion.url %>"><%= opcion.texto %></a>
+                    </li>
+                    <% }) %>
+                </ul>
+            </div>
+        </div>
+    </nav>
+------------------------------------------------------------
+
+===========================================================
+## PASO 7 - CREAR views/partials/footer.ejs
+===========================================================
+
+Este archivo cierra el body y html, con footer dinámico:
+
+------------------------------------------------------------
+    <footer class="bg-dark text-white text-center py-3">
+        <p class="mb-0">
+            @todos los derechos reservador al año <%= year %> por <%= autor %>
+        </p>
+    </footer>
+</body>
+</html>
+------------------------------------------------------------
+
+===========================================================
+## PASO 8 - CREAR views/index.ejs
+===========================================================
+
+Vista principal con logo de la universidad:
+
+------------------------------------------------------------
+<%- include('partials/header.ejs') %>
+
+<body class="bg-secundary container">
+    <div class="container bg-white mt-5 p-4">
+        <img src="/img/upsin-logo.png" alt="">
+    </div>
+
+<%- include('partials/footer.ejs') %>
+------------------------------------------------------------
+
+===========================================================
+## PASO 9 - CREAR views/nombre.ejs
+===========================================================
+
+Vista que muestra el nombre del alumno:
+
+------------------------------------------------------------
+<%- include('partials/header.ejs') %>
+
+<body class="bg-secundary container">
+    <div class="container bg-white mt-5 p-4">
+        <img src="/img/upsin-logo.png" alt="">
+
+        <%= nombre %>
+    </div>
+
+<%- include('partials/footer.ejs') %>
+------------------------------------------------------------
+
+===========================================================
+## PASO 10 - CREAR views/listado.ejs
+===========================================================
+
+Vista que muestra tabla con todos los alumnos del JSON:
+
+------------------------------------------------------------
+<%- include('partials/header.ejs') %>
+
+<body class="bg-secundary container">
+    <div class="container bg-white mt-5 p-4">
+        <img src="/img/upsin-logo.png" alt="">
+    </div>
+
+    <div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Nombre</th>
+                    <th scope="col">Escuela</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% datos.forEach( alu =>{ %>
+                <tr>
+                    <td><%= alu.id %></td>
+                    <td><%= alu.nombre %></td>
+                    <td><%= alu.escuela %></td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </div>
+
+<%- include('partials/footer.ejs') %>
+------------------------------------------------------------
+
+===========================================================
+## PASO 11 - PROBAR LOCALMENTE
+===========================================================
+
+node app.js
+
+Rutas a probar en el navegador:
+  http://localhost:5000          → debe mostrar "Home Page" con logo
+  http://localhost:5000/api/datos → debe mostrar tabla de alumnos
+  http://localhost:5000/nombre   → debe mostrar el nombre
+
+===========================================================
+## PASO 12 - SUBIR AL REPOSITORIO (Git)
+===========================================================
+
+git add .
+git commit -m "Practica II: EJS views con partials y recursos publicos"
+git push origin main
+
+===========================================================
+## PASO 13 - ACTUALIZAR SERVIDOR EC2 (AWS)
+===========================================================
+
+# 1. Conectarse al servidor
+ssh -i "Keyserver.pem" admin@ec2-3-128-98-149.us-east-2.compute.amazonaws.com
+
+# 2. Ir al directorio del proyecto
+cd ~/nombre-del-proyecto      # ← cambiar por el nombre real de tu carpeta
+
+# 3. Bajar los cambios del repositorio
+git pull origin main
+
+# 4. Instalar dependencias (por si no están)
+npm install
+
+# 5. Probar que corre
+node app.js
+
+===========================================================
+## PASO 14 - MANTENER NODE.JS CORRIENDO 24/7 CON PM2
+===========================================================
+
+# Instalar PM2 globalmente (gestor de procesos para Node.js)
+npm install -g pm2
+
+# Iniciar la app con PM2
+pm2 start app.js --name "practica2"
+
+# Guardar para que arranque automáticamente al reiniciar el servidor
+pm2 save
+pm2 startup
+
+# Comandos útiles de PM2:
+pm2 list              # ver procesos corriendo
+pm2 logs practica2    # ver logs en tiempo real
+pm2 restart practica2 # reiniciar app
+pm2 stop practica2    # detener app
+
+# Verificar que la web está disponible:
+# http://3.128.98.149         → Home Page
+# http://3.128.98.149/api/datos → Listado
+# http://3.128.98.149/nombre  → Nombre
+
+===========================================================
+## NOTAS IMPORTANTES PARA COPILOT
+===========================================================
+
+1. El proyecto usa ES Modules (import/export), NO CommonJS (require).
+   Asegúrate de que package.json tenga: "type": "module"
+
+2. Bootstrap 5.3 se carga via CDN en header.ejs, no hay archivo local de Bootstrap.
+
+3. La sintaxis EJS:
+   <%= variable %>      → imprime con escape HTML
+   <%- include(...) %>  → incluye otro archivo EJS sin escape
+   <% codigo JS %>      → ejecuta código sin imprimir
+
+4. El arreglo titulo[] se accede con el índice id que manda el router:
+   titulo[0] = "Home Page"
+   titulo[1] = "Listado Alumnos"
+   titulo[2] = "Nombre"
+
+5. El puerto 5000 debe estar abierto en el Security Group de EC2
+   (Inbound rule: Custom TCP, puerto 5000, 0.0.0.0/0)
+   O usar el puerto 80 con redirección.

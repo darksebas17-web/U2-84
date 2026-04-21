@@ -1,0 +1,26 @@
+<%- include('partials/header.ejs') %>
+
+<body class="bg-secondary container">
+<div class="container bg-white mt-5 p-4">
+    <h2>Tabla de multiplicar</h2>
+    
+    <form action="/tabla" method="POST" class="mb-4">
+        <div class="mb-3">
+            <label for="numero" class="form-label">Ingresa un número:</label>
+            <input type="number" class="form-control" id="numero" name="numero" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Generar tabla</button>
+    </form>
+
+    <% if(typeof tabla !== 'undefined' && tabla.length > 0) { %>
+        <div class="alert alert-success">
+            <ul>
+                <% tabla.forEach(item => { %>
+                    <li><%= item %></li>
+                <% }); %>
+            </ul>
+        </div>
+    <% } %>
+</div>    
+</body>
+<%- include('partials/footer.ejs') %>

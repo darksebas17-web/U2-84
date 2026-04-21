@@ -1,0 +1,34 @@
+<% include('partials/header.ejs') %>
+<body class="bg-secondary container">
+    <div class="container">
+
+        <center>
+            <form action="/tabla" method="post">
+                <h2>Tabla de multiplicar</h2>
+                <label for="">seleccionar</label>
+                <select name="tabla" id="">
+                    <option value="1">Tabla del 1</option>
+                    <option value="2">Tabla del 2</option>
+                    <option value="3">Tabla del 3</option>
+                    <option value="4">Tabla del 4</option>
+                    <option value="5">Tabla del 5</option>
+                    <option value="6">Tabla del 6</option>
+                    <option value="7">Tabla del 7</option>
+                    <option value="8">Tabla del 8</option>
+                    <option value="9">Tabla del 9</option>
+                    <option value="10">Tabla del 10</option>
+                </select>
+                <br>
+            <button type="submit" class="btn btn-primary">Mostrar tabla</button>
+            <button type="reset" class="btn btn-secondary">Limpiar</button>
+            </form>
+        </center>
+
+    </div>
+    <div>
+
+        
+    </div>
+    
+</body>
+<%- include('partials/footer.ejs') %>

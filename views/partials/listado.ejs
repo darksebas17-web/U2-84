@@ -1,0 +1,27 @@
+
+<%- include('header.ejs') %>
+<body class="bg-secundary container">
+    <div class="container bg-white mt-5 p-4">
+    </div>
+    <div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Nombre</th>
+                    <th scope="col">Escuela</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% datos.forEach(alumno => { %>
+                    <tr>
+                        <th><%= alumno.id %></th>
+                        <td><%= alumno.nombre %></td>
+                        <td><%= alumno.escuela %></td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    </div>
+<%- include('footer.ejs') %>
+</body>
